@@ -262,6 +262,11 @@ function cloneData(data) {
 // 与原 httpGet/httpPost/httpRequestMethod 共用的执行核：
 // 重试、validStatusCodes、base64Data、zlibMode、encoding 降级、请求内复用缓存。
 async function executeRequest(method, url, body, options = {}) {
+  // SR: 优酷 mmstat 取 cna 在小火箭里 CFNetwork 310 失败重试白等约20秒；
+  // 直接抛错让优酷源走本地生成 cna 兜底（上游已支持，弹幕不受影响）
+  if (String(url).includes('log.mmstat.com')) {
+    throw new Error('SR: mmstat 已跳过，使用本地 cna');
+  }
   const isGet = method === 'GET';
   const requestHttpCache = isGet ? httpCacheContext.getStore() : null;
   const bypassCache = options.bypassCache === true;
@@ -426,6 +431,7 @@ export function installFetchShim() {
   globalThis.__LOON_FETCH_SHIM__ = true;
   globalThis.fetch = async function loonFetch(input, init = {}) {
     const url = typeof input === 'string' ? input : input?.url;
+    if (String(url).includes('log.mmstat.com')) throw new Error('SR: mmstat 已跳过，使用本地 cna');
     const method = String(init.method || input?.method || 'GET').toUpperCase();
     const headers = {};
     const rawHeaders = init.headers || input?.headers;
