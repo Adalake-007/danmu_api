@@ -3,7 +3,7 @@
 // 并在调用层设置字符数上限，超限时明确失败而不是静默截断业务数据。
 // 参考 danmu-lite 真机经验：缓存总 1.5M 字符 / 40 条的自设上限可稳定工作。
 
-const PREFIX = 'danmu-loon:';
+const PREFIX = 'danmu-sr:';
 
 export const STORAGE_KEYS = {
   envOverrides: 'env-overrides',

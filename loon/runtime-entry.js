@@ -39,7 +39,13 @@ function pluginArgumentEnv() {
   const env = {};
   let argument = typeof $argument !== 'undefined' ? $argument : null;
   if (typeof argument === 'string') {
-    try { argument = JSON.parse(argument); } catch { argument = null; }
+    try { argument = JSON.parse(argument); } catch {
+      argument = {};
+      for (const pair of String($argument).split(';')) {
+        const i = pair.indexOf('=');
+        if (i > 0) argument[pair.slice(0, i).trim()] = pair.slice(i + 1).trim().replace(/\|/g, ',');
+      }
+    }
   }
   if (argument && typeof argument === 'object') {
     for (const [key, value] of Object.entries(argument)) {

@@ -201,7 +201,7 @@ function rawRequest(method, url, { headers, body, timeout, binary, allowRedirect
       reject(new Error(`$httpClient.${method.toLowerCase()} unavailable in this Loon version`));
       return;
     }
-    const options = { url, headers: headers || {}, timeout };
+    const options = { url, headers: headers || {}, timeout: timeout ? Math.max(3, Math.ceil(timeout / 1000)) : timeout }; // SR: seconds
     if (body !== undefined && body !== null) options.body = body;
     if (binary) options['binary-mode'] = true;
     if (allowRedirects === false) options['auto-redirect'] = false;
