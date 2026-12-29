@@ -19,22 +19,6 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Jack 预设默认值（2026-12-29 批准）：源序六源、搜索/弹幕缓存120分、不限流；UI 里改过的值仍优先
-const jackPresetPlugin = {
-  name: 'jack-preset-defaults',
-  setup(build) {
-    build.onLoad({ filter: /configs\/envs\.js$/ }, (args) => {
-      let contents = fs.readFileSync(args.path, 'utf8');
-      contents = contents
-        .replace("this.get('SOURCE_ORDER', 'douban,360,renren,hanjutv'", "this.get('SOURCE_ORDER', 'tencent,youku,iqiyi,bilibili,renren,hanjutv'")
-        .replace("['douban', '360', 'renren', 'hanjutv']", "['tencent', 'youku', 'iqiyi', 'bilibili', 'renren', 'hanjutv']")
-        .replace("this.get('SEARCH_CACHE_MINUTES', 3,", "this.get('SEARCH_CACHE_MINUTES', 120,")
-        .replace("this.get('COMMENT_CACHE_MINUTES', 3,", "this.get('COMMENT_CACHE_MINUTES', 120,")
-        .replace("this.get('RATE_LIMIT_MAX_REQUESTS', 3,", "this.get('RATE_LIMIT_MAX_REQUESTS', 0,");
-      return { contents, loader: 'js' };
-    });
-  },
-};
 
 import { Globals } from './danmu_api/configs/globals.js';
 
@@ -186,7 +170,7 @@ const result = await esbuild.build({
     'globalThis.__LOON_PLUGIN__': 'true',
     'globalThis.__FORWARD_WIDGET__': 'true',
   },
-  plugins: [jackPresetPlugin, replacementPlugin()],
+  plugins: [replacementPlugin()],
   logLevel: 'info',
 });
 
