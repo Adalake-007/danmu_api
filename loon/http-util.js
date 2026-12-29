@@ -279,7 +279,7 @@ async function executeRequest(method, url, body, options = {}) {
   const binary = Boolean(options.base64Data || options.zlibMode || options.binary);
   let lastError;
 
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  for (let attempt = 0; attempt <= Math.max(maxRetries, 1); attempt++) { // SR: CFNetwork 310 允许重试一次
     const currentSource = sourceLogContext.getStore() || 'system';
     if (attempt > 0) {
       const fast = lastError && lastError.name === 'AbortError';
@@ -343,7 +343,8 @@ async function executeRequest(method, url, body, options = {}) {
       });
       if (options.signal?.aborted) throw error;
       log('error', `[${currentSource}] [请求模拟] 请求失败: ${error.message}`);
-      if (attempt >= maxRetries) break;
+      const retry310 = attempt === 0 && /CFNetwork.*310|错误310/.test(error.message || '');
+      if (attempt >= maxRetries && !retry310) break;
     }
   }
   recordHttpFailure(lastError);
