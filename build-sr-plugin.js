@@ -39,6 +39,7 @@ const liteProcessContent = fs.readFileSync('forward/dan-any-process-fwd.js', 'ut
 // 构建期模块替换：key 为仓库相对路径，value 为文件路径或内联源码
 const replacements = {
   'danmu_api/utils/http-util.js': 'loon/http-util.js',
+  'danmu_api/sources/custom.js': 'loon/custom-source.js', // SR: 回源只保留 renren/hanjutv
   'danmu_api/utils/redis-util.js': 'loon/redis-util.js',
   'danmu_api/utils/local-redis-util.js': 'loon/redis-util.js',
   'danmu_api/utils/comment-cache-store.js': 'loon/comment-cache-store.js',
